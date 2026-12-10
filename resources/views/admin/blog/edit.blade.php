@@ -143,9 +143,10 @@
     .unsaved-badge.show { display:inline-flex; }
 
     @keyframes fadeUp { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
-    .fu { animation:fadeUp .35s ease-out both; }
+    .fu { animation:fadeUp .35s ease-out backwards; }
+    .two-col-grid { display:grid; grid-template-columns:1fr 1fr; gap:1.25rem; margin-bottom:1.25rem; }
 
-    @media(max-width:768px){ .ps{padding:1rem;} .form-row{grid-template-columns:1fr;} .meta-bar{gap:.75rem;} }
+    @media(max-width:768px){ .ps{padding:1rem;} .form-row,.two-col-grid{grid-template-columns:1fr;} .meta-bar{gap:.75rem;} }
 </style>
 
 <div class="ps">
@@ -238,7 +239,7 @@
         </div>
 
         {{-- Gambar + Status --}}
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.25rem;margin-bottom:1.25rem;" class="fu" style="animation-delay:.2s">
+        <div class="two-col-grid fu" style="animation-delay:.2s">
 
             <div class="card-lux" style="margin-bottom:0;">
                 <div class="card-head">
@@ -248,7 +249,7 @@
                 <div class="card-body">
                     @if($blog->image)
                         <div class="img-current">
-                            <img src="{{ asset($blog->image) }}" alt="Gambar saat ini">
+                            <img src="{{ asset($blog->image) }}" alt="{{ $blog->image_alt ?: $blog->title }}">
                             <div class="ic-info">
                                 <p>Gambar saat ini</p>
                                 <span>Unggah file baru untuk mengganti gambar ini</span>
@@ -258,7 +259,7 @@
                     <div class="upload-zone" onclick="document.getElementById('image-input').click()">
                         <i class="mdi mdi-cloud-upload-outline uz-icon"></i>
                         <p>{{ $blog->image ? 'Klik untuk mengganti gambar' : 'Klik untuk unggah gambar' }}</p>
-                        <p class="sub">PNG, JPG, WEBP — Maks. 2MB · Rekomendasi 1200×630px</p>
+                        <p class="sub">PNG, JPG, WEBP — Maks. 10MB · Rekomendasi 1200×630px</p>
                         <input type="file" name="image" id="image-input" accept="image/*" style="display:none;">
                     </div>
                     <div id="img-preview-wrap" style="display:none;margin-top:.9rem;text-align:center;">
@@ -266,55 +267,18 @@
                         <img id="img-preview" style="max-width:100%;height:110px;object-fit:cover;border-radius:var(--r-xs);border:1.5px solid var(--accent);" alt="Preview baru">
                     </div>
                     @error('image')<span class="err-msg" style="margin-top:6px;"><i class="mdi mdi-alert-circle-outline"></i> {{ $message }}</span>@enderror
+
+                    <div class="form-group" style="margin-top:1rem;">
+                        <label class="fl" for="image_alt"><i class="mdi mdi-image-text"></i> Alt Text Gambar (SEO &amp; Aksesibilitas)</label>
+                        <input type="text" name="image_alt" id="image_alt" value="{{ old('image_alt', $blog->image_alt ?? '') }}"
+                            class="fi" placeholder="Contoh: Proses produksi sparepart motor di pabrik Sidoarjo">
+                        <span style="font-size:.68rem;color:var(--text-muted);">Mendeskripsikan isi gambar untuk Google Images &amp; pembaca layar.</span>
+                        @error('image_alt')<span class="err-msg"><i class="mdi mdi-alert-circle-outline"></i> {{ $message }}</span>@enderror
+                    </div>
                 </div>
             </div>
 
-            <div class="card-lux" style="margin-bottom:0;">
-                <div class="card-head">
-                    <div class="icon-wrap" style="background:var(--accent-green-soft);color:var(--accent-green);"><i class="mdi mdi-eye-outline"></i></div>
-                    <h3>Status Publikasi</h3>
-                </div>
-                <div class="card-body">
-                    <div class="status-card">
-                        <label class="status-option status-opt" id="opt-published"
-                            style="{{ old('status', $blog->status) === 'published' ? 'background:var(--accent-green-soft);border-color:rgba(34,197,94,.25);' : '' }}">
-                            <input type="radio" name="status" value="published" id="radio-published"
-                                {{ old('status', $blog->status) === 'published' ? 'checked' : '' }} style="display:none;">
-                            <div class="s-dot" style="background:var(--accent-green);"></div>
-                            <div><div class="s-label">Publikasikan</div><div class="s-desc">Langsung tampil di halaman depan</div></div>
-                            <span class="s-check-icon" style="margin-left:auto;">
-                                @if(old('status', $blog->status) === 'published')
-                                <svg id="icon-published" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent-green)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
-                                @else
-                                <svg id="icon-published" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/></svg>
-                                @endif
-                            </span>
-                        </label>
-                        <label class="status-option status-opt" id="opt-draft"
-                            style="{{ old('status', $blog->status) === 'draft' ? 'background:#fefce8;border-color:rgba(202,138,4,.2);' : '' }}">
-                            <input type="radio" name="status" value="draft" id="radio-draft"
-                                {{ old('status', $blog->status) === 'draft' ? 'checked' : '' }} style="display:none;">
-                            <div class="s-dot" style="background:#eab308;"></div>
-                            <div><div class="s-label">Simpan Draft</div><div class="s-desc">Tersimpan, belum dipublikasikan</div></div>
-                            <span class="s-check-icon" style="margin-left:auto;">
-                                @if(old('status', $blog->status) === 'draft')
-                                <svg id="icon-draft" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#eab308" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
-                                @else
-                                <svg id="icon-draft" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/></svg>
-                                @endif
-                            </span>
-                        </label>
-                    </div>
-                    <div style="margin-top:.9rem;padding:.8rem;background:var(--accent-soft);border-radius:var(--r-xs);border:1px solid rgba(59,110,248,.15);">
-                        <label style="font-size:.7rem;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:.5px;display:flex;align-items:center;gap:6px;margin-bottom:6px;">
-                            <i class="mdi mdi-calendar-clock"></i> Jadwalkan Terbit (opsional)
-                        </label>
-                        <input type="datetime-local" name="published_at"
-                            value="{{ old('published_at', isset($blog->published_at) ? $blog->published_at->format('Y-m-d\TH:i') : '') }}"
-                            class="fi" style="font-size:.78rem;padding:8px 10px;background:#fff;">
-                    </div>
-                </div>
-            </div>
+            @include('admin.blog._status_card', ['blog' => $blog])
         </div>
 
         {{-- SEO --}}
@@ -361,11 +325,13 @@
                     </div>
                     <div class="seo-preview">
                         <div class="prev-label">Pratinjau di Google</div>
-                        <div class="prev-title" id="prev-title">{{ old('meta_title', $blog->meta_title ?: $blog->title) }}</div>
+                        <div class="prev-title" id="prev-title" data-default="{{ $blog->title }}">{{ old('meta_title', $blog->meta_title ?: $blog->title) }}</div>
                         <div class="prev-url">https://situsanda.com/blog/<span id="prev-slug">{{ old('slug', $blog->slug) }}</span></div>
-                        <div class="prev-desc" id="prev-desc">{{ old('meta_description', $blog->meta_description ?: 'Deskripsi meta akan ditampilkan sebagai cuplikan di hasil pencarian Google...') }}</div>
+                        <div class="prev-desc" id="prev-desc" data-default="Deskripsi meta akan ditampilkan sebagai cuplikan di hasil pencarian Google...">{{ old('meta_description', $blog->meta_description ?: 'Deskripsi meta akan ditampilkan sebagai cuplikan di hasil pencarian Google...') }}</div>
                     </div>
                 </div>
+
+                @include('admin.blog._aeo_geo', ['blog' => $blog])
             </div>
             <div class="form-actions">
                 <a href="{{ route('admin.blog.index') }}" class="btn-ghost"><i class="mdi mdi-close"></i> Batalkan</a>
@@ -379,173 +345,5 @@
     </form>
 </div>
 
-@push('scripts')
-<script>
-document.addEventListener('DOMContentLoaded', function () {
-    const titleInp = document.getElementById('title');
-    const slugInp  = document.getElementById('slug');
-    const genBtn   = document.getElementById('gen-slug');
-    let isDirty    = false;
-
-    function toSlug(t) {
-        return t.toString().toLowerCase().trim()
-            .replace(/\s+/g,'-').replace(/[^\w\-]+/g,'')
-            .replace(/\-\-+/g,'-').replace(/^-+/,'').replace(/-+$/,'');
-    }
-
-    function markDirty() {
-        if (!isDirty) {
-            isDirty = true;
-            document.getElementById('unsaved-badge').classList.add('show');
-            document.getElementById('unsaved-badge-2').classList.add('show');
-        }
-    }
-
-    // Track changes on all inputs
-    document.getElementById('edit-form').querySelectorAll('input,textarea,select').forEach(el => {
-        el.addEventListener('change', markDirty);
-        el.addEventListener('input', markDirty);
-    });
-
-    titleInp.addEventListener('input', function () {
-        if (!slugInp.dataset.manual) {
-            slugInp.value = toSlug(this.value);
-            document.getElementById('prev-slug').textContent = slugInp.value || 'slug-artikel';
-        }
-    });
-    slugInp.addEventListener('input', function () {
-        this.dataset.manual = 'true';
-        document.getElementById('prev-slug').textContent = this.value || 'slug-artikel';
-    });
-    genBtn.addEventListener('click', function () {
-        if (titleInp.value) {
-            slugInp.value = toSlug(titleInp.value);
-            delete slugInp.dataset.manual;
-            document.getElementById('prev-slug').textContent = slugInp.value;
-            slugInp.style.borderColor = 'var(--accent)';
-            setTimeout(() => slugInp.style.borderColor = '', 600);
-            markDirty();
-        }
-    });
-
-    // Char counter
-    function charCount(id, countId, max, prevId) {
-        const el = document.getElementById(id);
-        if (!el) return;
-        // Init count on load
-        const initLen = el.value.length;
-        const c = document.getElementById(countId);
-        c.textContent = initLen + '/' + max;
-        c.className = 'char-count ' + (initLen > max ? 'warn' : initLen >= max * .8 ? 'ok' : '');
-
-        el.addEventListener('input', function () {
-            const len = this.value.length;
-            c.textContent = len + '/' + max;
-            c.className = 'char-count ' + (len > max ? 'warn' : len >= max * .8 ? 'ok' : '');
-            if (prevId) {
-                const prev = document.getElementById(prevId);
-                prev.textContent = this.value || prev.dataset.default;
-            }
-        });
-    }
-    document.getElementById('prev-title').dataset.default = '{{ $blog->title }}';
-    document.getElementById('prev-desc').dataset.default  = 'Deskripsi meta akan ditampilkan sebagai cuplikan di hasil pencarian Google...';
-    charCount('meta_title', 'mt-count', 60, 'prev-title');
-    charCount('meta_description', 'md-count', 160, 'prev-desc');
-
-    // Image preview
-    document.getElementById('image-input').addEventListener('change', function () {
-        if (!this.files[0]) return;
-        const r = new FileReader();
-        r.onload = e => {
-            document.getElementById('img-preview').src = e.target.result;
-            document.getElementById('img-preview-wrap').style.display = 'block';
-        };
-        r.readAsDataURL(this.files[0]);
-        markDirty();
-    });
-
-    // ── Status Publikasi – Fully Interactive ──────────────────────
-    function applyStatusUI(selectedValue) {
-        const configs = {
-            published: {
-                optId: 'opt-published',
-                iconId: 'icon-published',
-                bg: 'var(--accent-green-soft)',
-                border: 'rgba(34,197,94,.25)',
-                iconColor: 'var(--accent-green)',
-                iconPath: '<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>',
-                strokeWidth: '2.5'
-            },
-            draft: {
-                optId: 'opt-draft',
-                iconId: 'icon-draft',
-                bg: '#fefce8',
-                border: 'rgba(202,138,4,.2)',
-                iconColor: '#eab308',
-                iconPath: '<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>',
-                strokeWidth: '2.5'
-            }
-        };
-        const inactiveIconSvg = '<circle cx="12" cy="12" r="10"/>';
-
-        // Reset semua option
-        document.querySelectorAll('.status-opt').forEach(opt => {
-            opt.style.background = '';
-            opt.style.borderColor = 'transparent';
-        });
-        Object.keys(configs).forEach(val => {
-            const ico = document.getElementById('icon-' + val);
-            if (ico) {
-                ico.setAttribute('stroke', 'var(--text-muted)');
-                ico.setAttribute('stroke-width', '2');
-                ico.innerHTML = inactiveIconSvg;
-            }
-        });
-
-        // Aktifkan option yang dipilih
-        const cfg = configs[selectedValue];
-        if (!cfg) return;
-        const activeOpt = document.getElementById(cfg.optId);
-        const activeIco = document.getElementById(cfg.iconId);
-        if (activeOpt) {
-            activeOpt.style.background = cfg.bg;
-            activeOpt.style.borderColor = cfg.border;
-        }
-        if (activeIco) {
-            activeIco.setAttribute('stroke', cfg.iconColor);
-            activeIco.setAttribute('stroke-width', cfg.strokeWidth);
-            activeIco.innerHTML = cfg.iconPath;
-        }
-    }
-
-    // Klik pada label → set radio & update UI
-    document.querySelectorAll('.status-opt').forEach(label => {
-        label.addEventListener('click', function () {
-            const radio = this.querySelector('input[type="radio"]');
-            if (radio) {
-                radio.checked = true;
-                applyStatusUI(radio.value);
-                markDirty();
-            }
-        });
-    });
-
-    // Inisialisasi tampilan berdasarkan status yang sudah di-checked
-    const checkedRadio = document.querySelector('input[name="status"]:checked');
-    if (checkedRadio) applyStatusUI(checkedRadio.value);
-
-    // Warn before leaving with unsaved changes
-    window.addEventListener('beforeunload', function (e) {
-        if (isDirty) {
-            e.preventDefault();
-            e.returnValue = '';
-        }
-    });
-    document.getElementById('edit-form').addEventListener('submit', function () {
-        isDirty = false;
-    });
-});
-</script>
-@endpush
+@include('admin.blog._form_scripts')
 @endsection

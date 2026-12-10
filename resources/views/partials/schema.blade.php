@@ -218,13 +218,14 @@
         '@context' => 'https://schema.org',
         '@type' => 'BlogPosting',
         'headline' => $blog->title,
-        'description' => strip_tags($blog->meta_description ?? $blog->content ?? ''),
-        'image' => asset($blog->image),
-        'datePublished' => $blog->created_at->toIso8601String(),
+        'description' => strip_tags($blog->meta_description ?: \Illuminate\Support\Str::limit($blog->content ?? '', 200)),
+        'image' => $blog->image ? (\Illuminate\Support\Str::startsWith($blog->image, 'http') ? $blog->image : url($blog->image)) : asset('assets/images/post-1.jpg'),
+        'datePublished' => ($blog->published_at ?? $blog->created_at)->toIso8601String(),
         'dateModified' => $blog->updated_at->toIso8601String(),
+        'inLanguage' => 'id-ID',
         'author' => [
-            '@type' => 'Organization',
-            'name' => $siteName
+            '@type' => $blog->author ? 'Person' : 'Organization',
+            'name' => $blog->author ?: $siteName
         ],
         'publisher' => [
             '@type' => 'Organization',
@@ -237,12 +238,67 @@
         'mainEntityOfPage' => [
             '@type' => 'WebPage',
             '@id' => url('/blog/' . $blog->slug)
-        ]
+        ],
+        'url' => url('/blog/' . $blog->slug),
+        'speakable' => [
+            '@type' => 'SpeakableSpecification',
+            'cssSelector' => ['.article-title', '.article-summary-box', '.article-prose']
+        ],
     ];
+
+    if (!empty($blog->aeo_direct_answer)) {
+        $blogPostingSchema['abstract'] = $blog->aeo_direct_answer;
+    }
+
+    if (!empty($blog->meta_keywords)) {
+        $blogPostingSchema['keywords'] = $blog->meta_keywords;
+    }
+
+    if (!empty($blog->geo_target_area)) {
+        $places = array_values(array_filter(array_map('trim', explode(',', $blog->geo_target_area))));
+        if (!empty($places)) {
+            $blogPostingSchema['spatialCoverage'] = array_map(fn ($p) => [
+                '@type' => 'Place',
+                'name' => $p,
+            ], $places);
+        }
+    }
+
+    if (!empty($blog->geo_entities)) {
+        $entities = array_values(array_filter(array_map('trim', explode(',', $blog->geo_entities))));
+        if (!empty($entities)) {
+            $blogPostingSchema['about'] = array_map(fn ($e) => [
+                '@type' => 'Thing',
+                'name' => $e,
+            ], $entities);
+        }
+    }
+
+    $faqItems = is_array($blog->aeo_faqs ?? null) ? array_values(array_filter($blog->aeo_faqs, fn ($f) => !empty($f['question']) && !empty($f['answer']))) : [];
+    $faqSchema = null;
+    if (!empty($faqItems)) {
+        $faqSchema = [
+            '@context' => 'https://schema.org',
+            '@type' => 'FAQPage',
+            'mainEntity' => array_map(fn ($f) => [
+                '@type' => 'Question',
+                'name' => $f['question'],
+                'acceptedAnswer' => [
+                    '@type' => 'Answer',
+                    'text' => $f['answer'],
+                ],
+            ], $faqItems),
+        ];
+    }
 @endphp
 <script type="application/ld+json">
 {!! json_encode($blogPostingSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT) !!}
 </script>
+@if($faqSchema)
+<script type="application/ld+json">
+{!! json_encode($faqSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT) !!}
+</script>
+@endif
 @endif
 
 @if($schemaType === 'blog' && isset($blogs))

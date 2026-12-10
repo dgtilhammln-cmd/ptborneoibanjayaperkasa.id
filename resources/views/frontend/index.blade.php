@@ -880,7 +880,7 @@
                     <!-- Image Wrapper (16:9 Aspect Ratio) -->
                     <div style="width: 100%; aspect-ratio: 16 / 10; overflow: hidden; position: relative;">
                         <img loading="lazy" src="{{ Str::startsWith($blog->image, 'http') ? $blog->image : asset($blog->image) }}" 
-                             alt="{{ $blog->title }}" 
+                             alt="{{ $blog->image_alt ?: $blog->title }}" 
                              style="width: 100%; height: 100%; object-fit: cover; transition: transform 0.6s ease;"
                              onmouseover="this.style.transform='scale(1.1)'" 
                              onmouseout="this.style.transform='scale(1)'">

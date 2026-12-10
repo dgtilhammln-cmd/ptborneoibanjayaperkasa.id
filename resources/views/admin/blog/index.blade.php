@@ -102,7 +102,15 @@
     /* ── Badges ── */
     .badge-pub { display:inline-flex; align-items:center; gap:5px; background:var(--accent-green-soft); color:#16a34a; border:1px solid rgba(34,197,94,.2); border-radius:50px; padding:4px 11px; font-size:.68rem; font-weight:700; text-transform:uppercase; letter-spacing:.5px; white-space:nowrap; }
     .badge-pub .d { width:6px; height:6px; border-radius:50%; background:var(--accent-green); animation:blink 1.5s infinite; }
-    .badge-draft { display:inline-flex; align-items:center; gap:5px; background:#fefce8; color:#a16207; border:1px solid rgba(202,138,4,.2); border-radius:50px; padding:4px 11px; font-size:.68rem; font-weight:700; text-transform:uppercase; }
+    .badge-draft { display:inline-flex; align-items:center; gap:5px; background:#fefce8; color:#a16207; border:1px solid rgba(202,138,4,.2); border-radius:50px; padding:4px 11px; font-size:.68rem; font-weight:700; text-transform:uppercase; white-space:nowrap; }
+    .badge-draft .d { width:6px; height:6px; border-radius:50%; background:#eab308; }
+    .badge-archived { display:inline-flex; align-items:center; gap:5px; background:#f1f5f9; color:#475569; border:1px solid rgba(100,116,139,.25); border-radius:50px; padding:4px 11px; font-size:.68rem; font-weight:700; text-transform:uppercase; white-space:nowrap; }
+    .badge-archived .d { width:6px; height:6px; border-radius:50%; background:#64748b; }
+
+    .status-tabs { display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+    .status-tab { padding:6px 12px; border-radius:999px; font-size:.74rem; font-weight:600; border:1px solid var(--border); background:var(--bg-surface-2); color:var(--text-secondary); transition:all .2s; }
+    .status-tab:hover { border-color:var(--accent); color:var(--accent); }
+    .status-tab.active { background:var(--accent); border-color:var(--accent); color:#fff !important; }
 
     /* ── Date ── */
     .dt { font-size:.78rem; color:var(--text-secondary); display:flex; align-items:center; gap:6px; font-family:'Inter',sans-serif; font-weight:500; }
@@ -169,19 +177,19 @@
     <div class="stats fu" style="animation-delay:.12s">
         <div class="sc">
             <div class="si b"><i class="mdi mdi-newspaper-variant-outline"></i></div>
-            <div><div class="sv">{{ $blogs->total() }}</div><div class="sl">Total Artikel</div></div>
+            <div><div class="sv">{{ $totalCount }}</div><div class="sl">Total Artikel</div></div>
         </div>
         <div class="sc">
             <div class="si g"><i class="mdi mdi-check-circle-outline"></i></div>
-            <div><div class="sv">{{ $blogs->total() }}</div><div class="sl">Dipublikasikan</div></div>
+            <div><div class="sv">{{ $publishedCount }}</div><div class="sl">Dipublikasikan</div></div>
         </div>
         <div class="sc">
-            <div class="si b"><i class="mdi mdi-eye-outline"></i></div>
-            <div><div class="sv">–</div><div class="sl">Total Tayangan</div></div>
+            <div class="si" style="background:#fefce8;color:#ca8a04;"><i class="mdi mdi-file-document-edit-outline"></i></div>
+            <div><div class="sv">{{ $draftCount }}</div><div class="sl">Draft</div></div>
         </div>
         <div class="sc">
-            <div class="si g"><i class="mdi mdi-layers-outline"></i></div>
-            <div><div class="sv">{{ $blogs->lastPage() }}</div><div class="sl">Total Halaman</div></div>
+            <div class="si" style="background:#f1f5f9;color:#475569;"><i class="mdi mdi-archive-outline"></i></div>
+            <div><div class="sv">{{ $archivedCount }}</div><div class="sl">Diarsipkan</div></div>
         </div>
     </div>
 
@@ -189,7 +197,15 @@
     <div class="card-lux fu" style="animation-delay:.16s">
         <!-- Header -->
         <div class="card-head">
-            <h3><span class="live-dot"></span> Daftar Artikel</h3>
+            <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
+                <h3><span class="live-dot"></span> Daftar Artikel</h3>
+                <div class="status-tabs">
+                    <a href="{{ route('admin.blog.index') }}" class="status-tab {{ empty($statusFilter) ? 'active' : '' }}">Semua ({{ $totalCount }})</a>
+                    <a href="{{ route('admin.blog.index', ['status' => 'published']) }}" class="status-tab {{ $statusFilter === 'published' ? 'active' : '' }}">Publik ({{ $publishedCount }})</a>
+                    <a href="{{ route('admin.blog.index', ['status' => 'draft']) }}" class="status-tab {{ $statusFilter === 'draft' ? 'active' : '' }}">Draft ({{ $draftCount }})</a>
+                    <a href="{{ route('admin.blog.index', ['status' => 'archived']) }}" class="status-tab {{ $statusFilter === 'archived' ? 'active' : '' }}">Arsip ({{ $archivedCount }})</a>
+                </div>
+            </div>
             <div class="sw">
                 <i class="mdi mdi-magnify si2"></i>
                 <input type="text" id="search-input" placeholder="Cari artikel...">
@@ -226,7 +242,13 @@
                                 </div>
                             </td>
                             <td>
-                                <span class="badge-pub"><span class="d"></span> Publik</span>
+                                @if($blog->status === 'published')
+                                    <span class="badge-pub"><span class="d"></span> Publik</span>
+                                @elseif($blog->status === 'archived')
+                                    <span class="badge-archived"><span class="d"></span> Arsip</span>
+                                @else
+                                    <span class="badge-draft"><span class="d"></span> Draft</span>
+                                @endif
                             </td>
                             <td>
                                 <div class="dt">

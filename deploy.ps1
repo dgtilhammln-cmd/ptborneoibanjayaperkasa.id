@@ -8,6 +8,8 @@ param(
     [string]$CommitMessage = ""
 )
 
+Set-Location $PSScriptRoot
+
 $GIT_REPO    = "https://github.com/dgtilhammln-cmd/ptborneoibanjayaperkasa.id.git"
 $GIT_BRANCH  = "main"
 $SSH_USER    = "u664715641"

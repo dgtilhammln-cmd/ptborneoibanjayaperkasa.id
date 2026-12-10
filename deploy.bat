@@ -1,6 +1,7 @@
 @echo off
 setlocal enabledelayedexpansion
 chcp 65001 > nul
+cd /d "%~dp0"
 
 :: =====================================================
 ::  DEPLOY - PT Borneo Iban Jaya Perkasa
@@ -23,8 +24,8 @@ echo.
 :: Commit message: dari argumen atau otomatis
 set COMMIT_MSG=%~1
 if "!COMMIT_MSG!"=="" (
-    for /f "tokens=2 delims==" %%I in ('wmic os get localdatetime /value 2^>nul') do set DT=%%I
-    set COMMIT_MSG=Update: !DT:~0,4!-!DT:~4,2!-!DT:~6,2! !DT:~8,2!:!DT:~10,2!
+    for /f "delims=" %%I in ('powershell -NoProfile -Command "Get-Date -Format 'yyyy-MM-dd HH:mm'"') do set DT=%%I
+    set COMMIT_MSG=Update: !DT!
 )
 
 :: ── Step 1: Tampilkan file yang berubah ──────────────

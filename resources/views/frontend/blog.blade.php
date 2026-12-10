@@ -422,7 +422,7 @@
                                 <div class="img-overlay"></div>
                                 <div class="blog-card-category">Artikel</div>
                                 @if($blog->image)
-                                    <img loading="lazy" src="{{ Str::startsWith($blog->image, 'http') ? $blog->image : asset($blog->image) }}" alt="{{ $blog->title }}">
+                                    <img loading="lazy" src="{{ Str::startsWith($blog->image, 'http') ? $blog->image : asset($blog->image) }}" alt="{{ $blog->image_alt ?: $blog->title }}">
                                 @else
                                     @php
                                         $imageIndex = ($index % 9) + 1;

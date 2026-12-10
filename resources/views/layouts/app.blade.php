@@ -33,6 +33,12 @@
 
     <!-- Summernote -->
     <link href="https://cdn.jsdelivr.net/npm/summernote@0.8.20/dist/summernote-bs5.min.css" rel="stylesheet">
+    <style>
+        .modal-backdrop { z-index: 1055 !important; }
+        .modal, .note-modal { z-index: 1065 !important; }
+        .note-modal .modal-dialog { pointer-events: auto; }
+        .note-modal .note-form-label { font-weight: 600; font-size: 13px; margin-bottom: 6px; display: block; }
+    </style>
 
     <style>
         * {
@@ -79,7 +85,7 @@
             height: 100vh;
             background: linear-gradient(135deg, #ffffff 0%, #f8fafc 100%);
             border-right: 1px solid var(--border-color);
-            z-index: 1050;
+            z-index: 1035;
             display: flex;
             flex-direction: column;
             box-shadow: var(--shadow-md);
@@ -284,7 +290,7 @@
             bottom: 0;
             background: rgba(0, 0, 0, 0.3);
             backdrop-filter: blur(4px);
-            z-index: 1040;
+            z-index: 1030;
             display: none;
             animation: fadeIn 0.3s ease;
         }
@@ -864,16 +870,96 @@
 
             // Summernote Initialization
             if (jQuery('.summernote').length > 0) {
+                var imageAltButton = function (context) {
+                    var ui = jQuery.summernote.ui;
+                    return ui.button({
+                        contents: '<i class="mdi mdi-text-box-outline"></i> Alt',
+                        tooltip: 'Atur Alt Text Gambar',
+                        click: function () {
+                            var $img = jQuery(context.invoke('restoreTarget'));
+                            if (!$img || !$img.length) {
+                                $img = jQuery(context.layoutInfo.editable).find('img.note-float-left, img.note-float-right, img').first();
+                            }
+                            if ($img && $img.length) {
+                                var currentAlt = $img.attr('alt') || '';
+                                var newAlt = window.prompt('Masukkan Alt Text untuk gambar ini (SEO & Aksesibilitas):', currentAlt);
+                                if (newAlt !== null) {
+                                    $img.attr('alt', newAlt.trim());
+                                    jQuery(context.layoutInfo.note).val(context.invoke('code'));
+                                }
+                            }
+                        }
+                    }).render();
+                };
+
                 jQuery('.summernote').summernote({
-                    height: 300,
+                    height: 320,
+                    dialogsInBody: true,
+                    dialogsFade: true,
                     toolbar: [
                         ['style', ['style']],
                         ['font', ['bold', 'italic', 'underline', 'clear']],
                         ['color', ['color']],
                         ['para', ['ul', 'ol', 'paragraph']],
+                        ['table', ['table']],
                         ['insert', ['link', 'picture', 'video']],
                         ['view', ['fullscreen', 'codeview', 'help']]
-                    ]
+                    ],
+                    popover: {
+                        image: [
+                            ['image', ['resizeFull', 'resizeHalf', 'resizeQuarter', 'resizeNone']],
+                            ['float', ['floatLeft', 'floatRight', 'floatNone']],
+                            ['custom', ['imageAlt']],
+                            ['remove', ['removeMedia']]
+                        ],
+                        link: [
+                            ['link', ['linkDialogShow', 'unlink']]
+                        ]
+                    },
+                    buttons: {
+                        imageAlt: imageAltButton
+                    },
+                    callbacks: {
+                        onImageUpload: function (files) {
+                            var $editor = jQuery(this);
+                            var csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+
+                            Array.from(files).forEach(function (file) {
+                                var formData = new FormData();
+                                formData.append('image', file);
+                                formData.append('_token', csrfToken);
+
+                                fetch('{{ route("admin.upload.image") }}', {
+                                    method: 'POST',
+                                    headers: {
+                                        'X-CSRF-TOKEN': csrfToken,
+                                        'Accept': 'application/json'
+                                    },
+                                    body: formData
+                                })
+                                .then(function (res) {
+                                    if (!res.ok) throw new Error('Upload gagal (' + res.status + ')');
+                                    return res.json();
+                                })
+                                .then(function (data) {
+                                    if (data && data.url) {
+                                        var altName = file.name.replace(/\.[^/.]+$/, '').replace(/[-_]+/g, ' ').trim();
+                                        $editor.summernote('insertImage', data.url, function ($img) {
+                                            if (altName) {
+                                                $img.attr('alt', altName);
+                                            }
+                                            $img.css('max-width', '100%');
+                                        });
+                                    } else {
+                                        alert(data.message || 'Gagal mengunggah gambar.');
+                                    }
+                                })
+                                .catch(function (err) {
+                                    alert('Gagal mengunggah gambar: ' + err.message);
+                                });
+                            });
+                        }
+                    }
                 });
             }
 

@@ -12,11 +12,23 @@ class Blog extends Model
         'slug',
         'content',
         'image',
+        'image_alt',
         'meta_title',
         'meta_description',
         'meta_keywords',
+        'aeo_direct_answer',
+        'aeo_key_takeaways',
+        'aeo_faqs',
+        'geo_target_area',
+        'geo_entities',
         'status',
+        'published_at',
         'author'
+    ];
+
+    protected $casts = [
+        'aeo_faqs' => 'array',
+        'published_at' => 'datetime',
     ];
 
     protected static function boot()

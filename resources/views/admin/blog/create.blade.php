@@ -126,9 +126,10 @@
     .alert-err { background:var(--accent-red-soft); border:1px solid rgba(239,68,68,.2); border-radius:var(--r-xs); padding:.9rem 1.1rem; margin-bottom:1.25rem; font-size:.82rem; color:var(--accent-red); }
 
     @keyframes fadeUp { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
-    .fu { animation:fadeUp .35s ease-out both; }
+    .fu { animation:fadeUp .35s ease-out backwards; }
+    .two-col-grid { display:grid; grid-template-columns:1fr 1fr; gap:1.25rem; margin-bottom:1.25rem; }
 
-    @media(max-width:768px){ .ps{padding:1rem;} .form-row{grid-template-columns:1fr;} }
+    @media(max-width:768px){ .ps{padding:1rem;} .form-row,.two-col-grid{grid-template-columns:1fr;} }
 </style>
 
 <div class="ps">
@@ -211,7 +212,7 @@
         </div>
 
         {{-- Gambar + Status --}}
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1.25rem;margin-bottom:1.25rem;" class="fu" style="animation-delay:.2s">
+        <div class="two-col-grid fu" style="animation-delay:.2s">
 
             <div class="card-lux" style="margin-bottom:0;">
                 <div class="card-head">
@@ -222,48 +223,25 @@
                     <div class="upload-zone" onclick="document.getElementById('image-input').click()">
                         <i class="mdi mdi-cloud-upload-outline uz-icon"></i>
                         <p>Klik untuk unggah gambar</p>
-                        <p class="sub">PNG, JPG, WEBP — Maks. 2MB · Rekomendasi 1200×630px</p>
+                        <p class="sub">PNG, JPG, WEBP — Maks. 10MB · Rekomendasi 1200×630px</p>
                         <input type="file" name="image" id="image-input" accept="image/*" style="display:none;">
                     </div>
                     <div id="img-preview-wrap" style="display:none;margin-top:.9rem;text-align:center;">
                         <img id="img-preview" style="max-width:100%;height:110px;object-fit:cover;border-radius:var(--r-xs);border:1.5px solid var(--accent);" alt="Preview">
                     </div>
                     @error('image')<span class="err-msg" style="margin-top:6px;"><i class="mdi mdi-alert-circle-outline"></i> {{ $message }}</span>@enderror
+
+                    <div class="form-group" style="margin-top:1rem;">
+                        <label class="fl" for="image_alt"><i class="mdi mdi-image-text"></i> Alt Text Gambar (SEO &amp; Aksesibilitas)</label>
+                        <input type="text" name="image_alt" id="image_alt" value="{{ old('image_alt') }}"
+                            class="fi" placeholder="Contoh: Proses produksi sparepart motor di pabrik Sidoarjo">
+                        <span style="font-size:.68rem;color:var(--text-muted);">Mendeskripsikan isi gambar untuk Google Images &amp; pembaca layar.</span>
+                        @error('image_alt')<span class="err-msg"><i class="mdi mdi-alert-circle-outline"></i> {{ $message }}</span>@enderror
+                    </div>
                 </div>
             </div>
 
-            <div class="card-lux" style="margin-bottom:0;">
-                <div class="card-head">
-                    <div class="icon-wrap" style="background:var(--accent-green-soft);color:var(--accent-green);"><i class="mdi mdi-eye-outline"></i></div>
-                    <h3>Status Publikasi</h3>
-                </div>
-                <div class="card-body">
-                    <div class="status-card">
-                        <label class="status-option status-opt" id="opt-published" style="background:var(--accent-green-soft);border-color:rgba(34,197,94,.25);">
-                            <input type="radio" name="status" value="published" id="radio-published" checked style="display:none;">
-                            <div class="s-dot" style="background:var(--accent-green);"></div>
-                            <div><div class="s-label">Publikasikan</div><div class="s-desc">Langsung tampil di halaman depan</div></div>
-                            <span class="s-check-icon" style="margin-left:auto;">
-                                <svg id="icon-published" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--accent-green)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
-                            </span>
-                        </label>
-                        <label class="status-option status-opt" id="opt-draft">
-                            <input type="radio" name="status" value="draft" id="radio-draft" style="display:none;">
-                            <div class="s-dot" style="background:#eab308;"></div>
-                            <div><div class="s-label">Simpan Draft</div><div class="s-desc">Tersimpan, belum dipublikasikan</div></div>
-                            <span class="s-check-icon" style="margin-left:auto;">
-                                <svg id="icon-draft" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--text-muted)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/></svg>
-                            </span>
-                        </label>
-                    </div>
-                    <div style="margin-top:.9rem;padding:.8rem;background:var(--accent-soft);border-radius:var(--r-xs);border:1px solid rgba(59,110,248,.15);">
-                        <label style="font-size:.7rem;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:.5px;display:flex;align-items:center;gap:6px;margin-bottom:6px;">
-                            <i class="mdi mdi-calendar-clock"></i> Jadwalkan Terbit (opsional)
-                        </label>
-                        <input type="datetime-local" name="published_at" value="{{ old('published_at') }}" class="fi" style="font-size:.78rem;padding:8px 10px;background:#fff;">
-                    </div>
-                </div>
-            </div>
+            @include('admin.blog._status_card')
         </div>
 
         {{-- SEO --}}
@@ -310,6 +288,8 @@
                         <div class="prev-desc" id="prev-desc">Deskripsi meta akan ditampilkan sebagai cuplikan di hasil pencarian Google...</div>
                     </div>
                 </div>
+
+                @include('admin.blog._aeo_geo')
             </div>
             <div class="form-actions">
                 <a href="{{ route('admin.blog.index') }}" class="btn-ghost"><i class="mdi mdi-close"></i> Batalkan</a>
@@ -322,135 +302,5 @@
     </form>
 </div>
 
-@push('scripts')
-<script>
-document.addEventListener('DOMContentLoaded', function () {
-    const titleInp = document.getElementById('title');
-    const slugInp  = document.getElementById('slug');
-    const genBtn   = document.getElementById('gen-slug');
-
-    function toSlug(t) {
-        return t.toString().toLowerCase().trim()
-            .replace(/\s+/g,'-').replace(/[^\w\-]+/g,'')
-            .replace(/\-\-+/g,'-').replace(/^-+/,'').replace(/-+$/,'');
-    }
-
-    titleInp.addEventListener('input', function () {
-        if (!slugInp.dataset.manual) {
-            slugInp.value = toSlug(this.value);
-            document.getElementById('prev-slug').textContent = slugInp.value || 'slug-artikel';
-        }
-    });
-    slugInp.addEventListener('input', function () {
-        this.dataset.manual = 'true';
-        document.getElementById('prev-slug').textContent = this.value || 'slug-artikel';
-    });
-    genBtn.addEventListener('click', function () {
-        if (titleInp.value) {
-            slugInp.value = toSlug(titleInp.value);
-            delete slugInp.dataset.manual;
-            document.getElementById('prev-slug').textContent = slugInp.value;
-            slugInp.style.borderColor = 'var(--accent)';
-            setTimeout(() => slugInp.style.borderColor = '', 600);
-        }
-    });
-
-    // Char counter
-    function charCount(id, countId, max, prevId) {
-        const el = document.getElementById(id);
-        el.addEventListener('input', function () {
-            const len = this.value.length;
-            const c = document.getElementById(countId);
-            c.textContent = len + '/' + max;
-            c.className = 'char-count ' + (len > max ? 'warn' : len >= max * .8 ? 'ok' : '');
-            if (prevId) document.getElementById(prevId).textContent = this.value || document.getElementById(prevId).dataset.default;
-        });
-    }
-    document.getElementById('prev-title').dataset.default = 'Judul artikel akan muncul di sini';
-    document.getElementById('prev-desc').dataset.default  = 'Deskripsi meta akan ditampilkan sebagai cuplikan di hasil pencarian Google...';
-    charCount('meta_title', 'mt-count', 60, 'prev-title');
-    charCount('meta_description', 'md-count', 160, 'prev-desc');
-
-    // Image preview
-    document.getElementById('image-input').addEventListener('change', function () {
-        if (!this.files[0]) return;
-        const r = new FileReader();
-        r.onload = e => {
-            document.getElementById('img-preview').src = e.target.result;
-            document.getElementById('img-preview-wrap').style.display = 'block';
-        };
-        r.readAsDataURL(this.files[0]);
-    });
-
-    // ── Status Publikasi – Fully Interactive ──────────────────────
-    function applyStatusUI(selectedValue) {
-        const configs = {
-            published: {
-                optId: 'opt-published',
-                iconId: 'icon-published',
-                bg: 'var(--accent-green-soft)',
-                border: 'rgba(34,197,94,.25)',
-                iconColor: 'var(--accent-green)',
-                iconPath: '<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>',
-                strokeWidth: '2.5'
-            },
-            draft: {
-                optId: 'opt-draft',
-                iconId: 'icon-draft',
-                bg: '#fefce8',
-                border: 'rgba(202,138,4,.2)',
-                iconColor: '#eab308',
-                iconPath: '<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/>',
-                strokeWidth: '2.5'
-            }
-        };
-        const inactiveIconSvg = '<circle cx="12" cy="12" r="10"/>';
-
-        // Reset semua option
-        document.querySelectorAll('.status-opt').forEach(opt => {
-            opt.style.background = '';
-            opt.style.borderColor = 'transparent';
-        });
-        Object.keys(configs).forEach(val => {
-            const ico = document.getElementById('icon-' + val);
-            if (ico) {
-                ico.setAttribute('stroke', 'var(--text-muted)');
-                ico.setAttribute('stroke-width', '2');
-                ico.innerHTML = inactiveIconSvg;
-            }
-        });
-
-        // Aktifkan option yang dipilih
-        const cfg = configs[selectedValue];
-        if (!cfg) return;
-        const activeOpt = document.getElementById(cfg.optId);
-        const activeIco = document.getElementById(cfg.iconId);
-        if (activeOpt) {
-            activeOpt.style.background = cfg.bg;
-            activeOpt.style.borderColor = cfg.border;
-        }
-        if (activeIco) {
-            activeIco.setAttribute('stroke', cfg.iconColor);
-            activeIco.setAttribute('stroke-width', cfg.strokeWidth);
-            activeIco.innerHTML = cfg.iconPath;
-        }
-    }
-
-    // Klik pada label → set radio & update UI
-    document.querySelectorAll('.status-opt').forEach(label => {
-        label.addEventListener('click', function (e) {
-            const radio = this.querySelector('input[type="radio"]');
-            if (radio) {
-                radio.checked = true;
-                applyStatusUI(radio.value);
-            }
-        });
-    });
-
-    // Inisialisasi tampilan berdasarkan status awal yang di-checked
-    const checkedRadio = document.querySelector('input[name="status"]:checked');
-    if (checkedRadio) applyStatusUI(checkedRadio.value);
-});
-</script>
-@endpush
+@include('admin.blog._form_scripts')
 @endsection
