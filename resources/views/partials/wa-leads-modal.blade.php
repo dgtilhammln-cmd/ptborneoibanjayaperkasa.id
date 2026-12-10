@@ -302,9 +302,9 @@ document.addEventListener('DOMContentLoaded', function() {
         // Add Tracking Data
         formData.append('source_url', window.location.href);
         
-        const utmSource = getQueryParam('utm_source');
-        const utmMedium = getQueryParam('utm_medium');
-        const utmCampaign = getQueryParam('utm_campaign');
+        const utmSource = getQueryParam('utm_source') || sessionStorage.getItem('bijp_utm_source');
+        const utmMedium = getQueryParam('utm_medium') || sessionStorage.getItem('bijp_utm_medium');
+        const utmCampaign = getQueryParam('utm_campaign') || sessionStorage.getItem('bijp_utm_campaign');
         
         if(utmSource) formData.append('utm_source', utmSource);
         if(utmMedium) formData.append('utm_medium', utmMedium);

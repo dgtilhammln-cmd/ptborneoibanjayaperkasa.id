@@ -15,6 +15,8 @@ class PageView extends Model
         'ip_address',
         'user_agent',
         'referer',
+        'ai_source',
+        'utm_source',
         'visitor_id',
         'session_duration',
     ];

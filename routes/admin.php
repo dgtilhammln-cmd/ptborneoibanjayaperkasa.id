@@ -47,6 +47,9 @@ Route::middleware(['auth', 'verified'])->prefix('admin')->name('admin.')->group(
 
     // Analytics
     Route::get('analytics', [AnalyticsController::class, 'index'])->name('analytics.index');
+    Route::get('analytics/export/csv', [AnalyticsController::class, 'exportCsv'])->name('analytics.export.csv');
+    Route::get('analytics/export/json', [AnalyticsController::class, 'exportData'])->name('analytics.export.json');
+    Route::get('analytics/report/print', [AnalyticsController::class, 'printReport'])->name('analytics.report.print');
 
     // Image upload for Summernote
     Route::post('upload/image', [UploadController::class, 'image'])->name('upload.image');
